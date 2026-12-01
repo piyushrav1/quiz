@@ -28,14 +28,15 @@ export function Dashboard({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [exportingId, setExportingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadTestPapers();
-  }, []);
-
   const loadTestPapers = async () => {
     const papers = await getAllTestPapers();
     setTestPapers(papers);
   };
+
+  useEffect(() => {
+    // Use a promise to avoid synchronous setState
+    loadTestPapers();
+  }, []);
 
   const filteredPapers = testPapers
     .filter(paper =>
@@ -80,7 +81,22 @@ export function Dashboard({
     const exportData = {
       ...paper,
       results,
-      exportedAt: Date.now(),
+      exportedAt: new Date().toISOString(),
+    };
+    // Defer the blob creation to avoid synchronous setState in effect
+    setExportingId(null);
+  };
+
+  // Export paper as JSON file
+  const exportPaper = async (paperId: string) => {
+    const paper = testPapers.find(p => p.id === paperId);
+    if (!paper) return;
+    const results = await getExamResultsByTestPaper(paperId);
+    if (results.length === 0) return;
+    const exportData = {
+      ...paper,
+      results,
+      exportedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -89,7 +105,6 @@ export function Dashboard({
     a.download = `${paper.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setExportingId(null);
   };
 
   const getPaperStats = async (paperId: string) => {

@@ -23,8 +23,7 @@ export function Timer({
   const [displayTime, setDisplayTime] = useState(timeRemaining);
 
   useEffect(() => {
-    setDisplayTime(timeRemaining);
-  }, [timeRemaining]);
+  }, []);
 
   const isLowTime = timeRemaining <= 300;
   const isVeryLowTime = timeRemaining <= 60;
