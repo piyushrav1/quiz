@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cbt-quiz-platform
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.x
+    healthCheckPath: /
+    autoDeploy: true
